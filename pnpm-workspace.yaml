@@ -7,6 +7,10 @@ overrides:
   '@nuxt/kit': npm:@nuxt/kit-nightly@5.0.0-2612081559-3c11bd6
   '@nuxt/schema': npm:@nuxt/schema-nightly@5.0.0-2612081559-3c11bd6
 
+# ViteHub is on a preview build of its main branch (pkg.pr.new), to match the hosted Console. Those packages depend
+# on each other by URL, which pnpm blocks by default. Remove this once back on an npm release.
+blockExoticSubdeps: false
+
 # Packages allowed to run install scripts
 allowBuilds:
   esbuild: true

@@ -99,6 +99,9 @@ Each is a workaround with a comment in `nuxt.config.ts` explaining it:
   Also check that `.output/public/about.html` still has its page CSS inline: its `about.*.css` link is `disabled`.
 - `vite-hub` and every `@vite-hub/*` package move together (`pnpm vitehub update`). So do `comark` and
   `@comark/vue`.
+- ViteHub is on a preview build of its main branch (`pkg.pr.new/…@ad59938`), because the hosted Console runs main
+  and 0.10.0 answers its Blob page in an old shape (`VITE_HUB_R0097`). Go back to npm releases at 0.11.0 or later,
+  and remove `blockExoticSubdeps: false` from `pnpm-workspace.yaml` with it.
 - `typescript` stays pinned to 5.9.3: `vue-tsc` cannot load TypeScript 7.
 
 ## Deploy
