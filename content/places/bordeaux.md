@@ -1,11 +1,13 @@
 ---
 title: Bordeaux
 description: A week in Bordeaux, and the small kindnesses that made it feel like a second home.
-date: '2025-04-12'
+date: 2025-04-12
 country: fr
-coords: [44.8378, -0.5792]
 cover: /places/bordeaux/tram-street.jpg
 coverAlt: A cobbled street with tram tracks running between pale stone buildings with wrought-iron balconies, a scooter crossing in the distance.
+coords:
+  - 44.8378
+  - -0.5792
 ---
 
 I spent a week of my 2025 vacation in Bordeaux.
@@ -21,6 +23,6 @@ Little things like that made me stop and think. What we're used to, what we take
 The food and the places were spectacular, of course. I won't lie... I left wanting to come back!
 
 
-![The glass-and-iron facade of the Marché des Grands Hommes on a grey, rainy day, with a bicycle parked under a no-left-turn sign in the foreground.](/places/bordeaux/grands-hommes.jpg)
+![The glass-and-iron facade of the Marché des Grands Hommes on a grey, rainy day, with a bicycle parked under a no-left-turn sign in the foreground.](https://owlnai.com/places/bordeaux/grands-hommes.jpg)
 ![The twin Gothic spires and rose window of Bordeaux Cathedral, lit by low evening sun against a blue sky.](/places/bordeaux/cathedral.jpg)
 ![The Miroir d'eau on the Bordeaux quayside at dusk, a thin sheet of water with people walking across it and the Pont de Pierre arching over the river behind.](/places/bordeaux/miroir-d-eau.jpg)
