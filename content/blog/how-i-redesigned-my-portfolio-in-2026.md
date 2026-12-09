@@ -1,6 +1,6 @@
 ---
 title: How I redesigned my portfolio in 2026
-description: "Do electric "
+description: "The yearly tradition continues"
 date: 2026-12-09
 ---
 
