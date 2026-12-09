@@ -6,7 +6,8 @@ const open = ref(false)
 const mounted = ref(false)
 const { ariaKeyshortcuts } = useShortcutHint('mod+k')
 
-const warm = () => preloadComponents('LazyPaletteDialog')
+// The chunk LazyPaletteDialog loads. preloadComponents only knows globally registered components.
+const warm = () => import('./PaletteDialog.vue')
 
 function toggle() {
   mounted.value = true
