@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Entry, EntryWithBody } from '#shared/content'
+import { contentField } from 'vite-hub/content/client'
 
 const route = useRoute('blog-slug')
 const { data: post } = await useAsyncData(`blog-${route.params.slug}`, () =>
@@ -65,7 +66,7 @@ if (post.value.canonical) {
 
 <template>
   <article v-if="post">
-    <PageIntro :title="post.title">
+    <PageIntro :title="post.title" v-bind="contentField('blog', route.params.slug as string, 'title')">
       <p class="meta mono">
         <time :datetime="post.date">{{ longDate(post.date) }}</time>
       </p>
@@ -106,7 +107,7 @@ if (post.value.canonical) {
       </div>
 
       <div ref="copy" class="body__copy">
-        <ContentBody :body="post.body" class="prose" />
+        <ContentBody :body="post.body" class="prose" v-bind="contentField('blog', route.params.slug as string, 'body')" />
         <p v-if="post.canonical" class="origin">
           First published on <a :href="post.canonical" class="link">DEV</a>.
         </p>

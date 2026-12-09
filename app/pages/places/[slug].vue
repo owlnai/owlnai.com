@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { EntryWithBody } from '#shared/content'
+import { contentField } from 'vite-hub/content/client'
 import { flags } from '~/data/flags'
 
 const route = useRoute('places-slug')
@@ -24,7 +25,8 @@ defineOgImage(
   {
     title: place.value.title,
     date: longDate(place.value.date),
-    image: place.value.cover,
+    // Only a photo in public/ can be drawn here: a CMS upload is not there while the page prerenders
+    image: place.value.cover && !imageProvider(place.value.cover) ? place.value.cover : undefined,
   },
   { extension: 'jpeg' },
 )
@@ -32,16 +34,22 @@ defineOgImage(
 // page prerenders, has @nuxt/image write the file to /_ipx/.
 const image = useImage()
 if (place.value.cover) {
-  // The file sits under a folder named `fit_cover&s_460x460`; Workers redirects a raw `&` in the path to `%26`,
-  // and a share preview may not follow that redirect, so link the encoded path
-  const crop = image(place.value.cover, { width: 460, height: 460, fit: 'cover' }).replaceAll('&', '%26')
+  const provider = imageProvider(place.value.cover)
+  const size = { width: 460, height: 460, fit: 'cover' } as const
+  // ipxStatic's file sits under a folder named `fit_cover&s_460x460`; Workers redirects a raw `&` in the path to
+  // `%26`, and a share preview may not follow that redirect, so link the encoded path. A CMS upload's URL has a
+  // real query string, which stays as it is.
+  const crop = provider
+    ? // useImage() only types the default provider; `vitehub` is registered by vite-hub/nuxt
+      image(place.value.cover, size, { provider: provider as 'ipxStatic' })
+    : image(place.value.cover, size).replaceAll('&', '%26')
   useHead({ meta: [{ key: 'small-card-image', name: 'small-card-image', content: new URL(crop, useSiteConfig().url).href }] })
 }
 </script>
 
 <template>
   <article v-if="place">
-    <PageIntro :title="place.title">
+    <PageIntro :title="place.title" v-bind="contentField('places', route.params.slug as string, 'title')">
       <p class="meta mono">
         <span v-if="flag" class="meta__country">
           <img :src="flag.src" alt="" width="16" height="16" class="meta__flag" />{{ flag.name }}
@@ -53,6 +61,7 @@ if (place.value.cover) {
     <figure v-if="place.cover" class="cover">
       <NuxtImg
         :src="place.cover"
+        :provider="imageProvider(place.cover)"
         :alt="place.coverAlt ?? `${place.title}, cover photo`"
         :width="place.coverSize?.width"
         :height="place.coverSize?.height"
@@ -68,7 +77,11 @@ if (place.value.cover) {
         <NuxtLink to="/places" class="link">All places</NuxtLink>
       </div>
       <div class="body__copy">
-        <ContentBody :body="place.body" class="prose prose--photos" />
+        <ContentBody
+          :body="place.body"
+          class="prose prose--photos"
+          v-bind="contentField('places', route.params.slug as string, 'body')"
+        />
       </div>
     </div>
   </article>

@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Entry, EntryWithBody } from '#shared/content'
+import { contentField } from 'vite-hub/content/client'
 import { flags } from '~/data/flags'
 import { community, milestones, names } from '~/data/site'
 
@@ -63,7 +64,7 @@ const stampsAt = computed(() => {
 
       <div class="about__main">
         <section class="block">
-          <ContentBody v-if="page" :body="page.body" class="prose bio" />
+          <ContentBody v-if="page" :body="page.body" class="prose bio" v-bind="contentField('about', 'body')" />
         </section>
 
         <section class="block" aria-labelledby="names-title">
