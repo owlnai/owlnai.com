@@ -1,5 +1,5 @@
 import { defineEventHandler } from 'nuxt/server'
-import { wantsSmallCard, withSmallCard } from '../utils/share-card'
+import { skipsAssets, wantsSmallCard, withSmallCard } from '../utils/share-card'
 
 interface Assets {
   fetch: (request: Request) => Promise<Response>
@@ -15,8 +15,7 @@ export default defineEventHandler(async (event) => {
   if (!assets) return
 
   const url = new URL(event.req.url)
-  // The Worker's own routes
-  if (url.pathname.startsWith('/api/') || url.pathname === '/contact.vcf') return
+  if (skipsAssets(url, event.req.headers.get('cookie'))) return
 
   const page = await assets.fetch(event.req)
   // No such file: carry on to the Worker's own 404 page, as before

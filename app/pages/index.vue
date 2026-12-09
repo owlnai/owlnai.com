@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import type { Entry, EntryWithBody } from '#shared/content'
+import { contentField } from 'vite-hub/content/client'
 import { brands, openSource, person, socials } from '~/data/site'
 
 const { data: headline, error: headlineError } = await useAsyncData('headline', () =>
@@ -64,7 +65,7 @@ defineOgImage('Site', {
       <template #aside>
         <NuxtLink to="/about" class="link">More about me</NuxtLink>
       </template>
-      <ContentBody v-if="headline" :body="headline.body" class="lede" />
+      <ContentBody v-if="headline" :body="headline.body" class="lede" v-bind="contentField('headline', 'body')" />
     </SectionBlock>
 
     <LatelyRow />

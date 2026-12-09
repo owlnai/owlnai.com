@@ -24,7 +24,8 @@
   // Previews get their own cache namespace (created 2026-11-21) so they never write to the live site's cache,
   // and their own secrets, shared by every preview through the base config:
   // `npx wrangler preview base-config secret put NUXT_LASTFM_API_KEY`. Without that key the music widget
-  // shows nothing in previews.
+  // shows nothing in previews. They have no DB, KV or BLOB bindings, so the CMS does not work in a preview and
+  // a branch can never write the live site's content sessions or media.
   "previews": {
     "vars": {
       "NUXT_LASTFM_USER": "owlnai"

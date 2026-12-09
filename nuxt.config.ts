@@ -1,5 +1,6 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 import { fileURLToPath } from 'node:url'
+import { env } from 'vite-hub/env'
 
 // Geist upright and italic, latin and latin-ext. The npm provider reads only a package's index.css, which for
 // @fontsource-variable/geist has no italics, so these faces point at the package's files directly.
@@ -62,6 +63,24 @@ export default defineNuxtConfig({
     // Nitro's cache in Workers KV (binding CACHE), shared by every Worker instance.
     // Wrangler created this namespace on the first deploy, on 2026-11-20.
     cache: { driver: 'cloudflare', namespaceId: '1cfc7a47c2e444008c11602cdd339308' },
+    // The CMS (server/content.ts) caches GitHub's commits and files in KV (binding KV), keeps editor sessions
+    // in D1 (binding DB) and the Console's media library in R2 (binding BLOB). Wrangler creates the ones
+    // without an id on the first deploy.
+    kv: true,
+    database: { databaseName: 'owlnai-com' },
+    blob: { bucketName: 'owlnai-com-media', serve: { access: 'public' } },
+    // The Console (console.vitehub.dev) and the CLI call /_vitehub; server/console-authorize.ts says who may
+    console: { authorize: './server/console-authorize.ts' },
+    // Build-time only: `pnpm vitehub bundle` reports what is in the Worker
+    bundle: true,
+    env: {
+      server: {
+        lastfm: {
+          apiKey: env({ secret: true, optional: true, source: env.source('NUXT_LASTFM_API_KEY', { canonical: false }) }),
+          user: env({ optional: true, source: env.source('NUXT_LASTFM_USER', { canonical: false }) }),
+        },
+      },
+    },
   },
   // Every sitemap URL is known at build time, so write sitemap.xml as a file instead of a Worker route
   sitemap: { zeroRuntime: true },
@@ -74,15 +93,13 @@ export default defineNuxtConfig({
   $development: {
     // The dev server has no /_ipx route under Nitro 3, so in dev the photos load as their original files
     image: { provider: 'none' },
+    // Request logs for `pnpm vitehub logs`; production uses Cloudflare's observability (wrangler.jsonc)
+    vitehub: { logs: true },
     nitro: {
       // Nitro 3's dev server runs server code as ES modules and cannot load the CommonJS build of `yaml`,
       // which ViteHub Content and AI Ready import. Its ES module build has the same API.
       alias: { yaml: fileURLToPath(new URL('./node_modules/yaml/browser/index.js', import.meta.url)) },
     },
-  },
-  runtimeConfig: {
-    // Set with NUXT_LASTFM_API_KEY and NUXT_LASTFM_USER
-    lastfm: { apiKey: '', user: '' },
   },
   routeRules: {
     // Baked at build time; client-side navigation then reads each page's prerendered payload
@@ -95,13 +112,18 @@ export default defineNuxtConfig({
     '/blog': { prerender: true },
     '/blog/**': { prerender: true },
     '/rss.xml': { prerender: true },
+    // The Console's endpoint and media: out of robots.txt and the sitemap
+    '/_vitehub': { robots: false },
+    '/_vitehub/**': { robots: false },
   },
   nitro: {
-    // Content routes run in dev and while prerendering, never in the deployed Worker: every page that reads
-    // them is prerendered, and leaving them out keeps Comark, Shiki and the Content runtime out of the bundle
+    // Keeps the unused Comark UI preset out of the Worker; see the stub
+    alias: { 'comark-ui/html': fileURLToPath(new URL('./server/stubs/comark-ui-html.ts', import.meta.url)) },
+    // What the pages read. The deployed Worker needs /api/site/ to render CMS previews, and a page published
+    // after the last build; /rss.xml is only ever the prerendered file.
     handlers: [
-      { route: '/api/site/:source', method: 'GET', handler: '~~/server/content-routes/list.ts', env: ['dev', 'prerender'] },
-      { route: '/api/site/:source/**:slug', method: 'GET', handler: '~~/server/content-routes/entry.ts', env: ['dev', 'prerender'] },
+      { route: '/api/site/:source', method: 'GET', handler: '~~/server/content-routes/list.ts' },
+      { route: '/api/site/:source/**:slug', method: 'GET', handler: '~~/server/content-routes/entry.ts' },
       { route: '/rss.xml', method: 'GET', handler: '~~/server/content-routes/rss.ts', env: ['dev', 'prerender'] },
     ],
     // about.html rather than about/index.html, so Workers serves /about without redirecting to /about/
@@ -113,14 +135,14 @@ export default defineNuxtConfig({
   hooks: {
     'nitro:init'(nitro) {
       if (nitro.options.dev) return
-      // ViteHub 0.3 always adds a draft-preview plugin that imports server/content.ts, which would bundle
-      // Comark and its UI preset (about 2 MB gzipped) into the Worker. Previews are for editable collections,
-      // which this site does not have, and every content page is prerendered.
-      const kept = nitro.options.plugins.filter((plugin) => !plugin.endsWith('.vitehub/content/preview.mjs'))
-      if (kept.length === nitro.options.plugins.length) {
-        throw new Error('ViteHub draft-preview plugin not found: check the path filter in nuxt.config.ts before the Worker grows by 2 MB')
+      // ViteHub adds a middleware that answers every GET with the static file of the same path.
+      // server/middleware/share-card.ts already does that, and leaves CMS previews to render; with both, a preview
+      // of a prerendered page showed the published file.
+      const kept = nitro.options.handlers.filter((entry) => !String(entry.handler).endsWith('.vitehub/nitro/cloudflare-assets.mjs'))
+      if (kept.length === nitro.options.handlers.length) {
+        throw new Error('ViteHub static-asset middleware not found: check the path filter in nuxt.config.ts, or CMS previews show published pages')
       }
-      nitro.options.plugins = kept
+      nitro.options.handlers = kept
     },
   },
   app: {

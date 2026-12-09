@@ -12,7 +12,15 @@ const flag = computed(() => (props.place.country ? flags[props.place.country] : 
 <template>
   <NuxtLink :to="place.path" class="place" :data-active="active ? '' : undefined">
     <span class="place__cover" :data-empty="place.cover ? undefined : ''">
-      <NuxtImg v-if="place.cover" :src="place.cover" alt="" loading="lazy" width="400" densities="1x 2x" />
+      <NuxtImg
+        v-if="place.cover"
+        :src="place.cover"
+        :provider="imageProvider(place.cover)"
+        alt=""
+        loading="lazy"
+        width="400"
+        densities="1x 2x"
+      />
     </span>
     <span class="place__text">
       <span class="place__title display">

@@ -1,6 +1,6 @@
 import { type H3Event, defineEventHandler } from 'nitro/h3'
-import { useRuntimeConfig } from 'nuxt/server'
 import { defineCachedFunction } from 'vite-hub/cache'
+import { useServerEnv } from 'vite-hub/env'
 import { fetchJson } from '../utils/fetch-json'
 
 interface Image {
@@ -91,10 +91,11 @@ function warmCovers(event: H3Event, urls: string[]) {
 }
 
 export default defineEventHandler(async (event) => {
-  const { apiKey, user } = useRuntimeConfig().lastfm
+  // Declared in nuxt.config.ts, set with NUXT_LASTFM_API_KEY and NUXT_LASTFM_USER
+  const { apiKey, user } = useServerEnv().lastfm
   if (!apiKey || !user) return { track: null }
   try {
-    const result = await getRecentTrack(event, user, apiKey)
+    const result = await getRecentTrack(event, user, apiKey.unseal())
     const cover = result.track?.cover
     if (cover) warmCovers(event, [cover.small, cover.large])
     return result

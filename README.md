@@ -3,7 +3,8 @@
 The personal site of Unai Mengual: writing, notes, places and the tools he uses.
 
 Built with a Nuxt 5 nightly and Vue 3. Every page is prerendered, and the site is deployed as a
-Cloudflare Worker through [ViteHub](https://vitehub.dev). Content is Markdown in `content/`.
+Cloudflare Worker through [ViteHub](https://vitehub.dev). Content is Markdown in `content/`, edited in any editor
+or in the [ViteHub Console](https://console.vitehub.dev)'s CMS.
 
 ## Setup
 

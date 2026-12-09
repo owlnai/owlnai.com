@@ -5,6 +5,20 @@
 // The large card's image has its text drawn on it, unreadable at thumbnail size, so the small card shows the image
 // the page names in its `small-card-image` meta tag (app.vue sets my photo, a place page its cover).
 
+// The query parameter and the cookie of a CMS preview (contentPreviewCookieName in vite-hub/content/preview,
+// kept as a literal so this module stays small; test/share-card.test.ts checks the two match)
+export const PREVIEW = 'vitehub-content-preview'
+
+// Requests that the Worker answers itself, before the static files: its own routes, the Console and its media
+// under /_vitehub/, and CMS previews, which render a page from drafts even when a prerendered file exists
+export const skipsAssets = (url: URL, cookie: string | null) =>
+  url.pathname.startsWith('/api/') ||
+  url.pathname === '/_vitehub' ||
+  url.pathname.startsWith('/_vitehub/') ||
+  url.pathname === '/contact.vcf' ||
+  url.searchParams.has(PREVIEW) ||
+  (cookie?.split(';').some((part) => part.trim().startsWith(`${PREVIEW}=`)) ?? false)
+
 export const wantsSmallCard = (url: URL) => url.searchParams.get('card') === 'small'
 
 export const withSmallCard = (html: string) => {

@@ -1,55 +1,51 @@
-import css from '@shikijs/langs/css'
-import html from '@shikijs/langs/html'
-import javascript from '@shikijs/langs/javascript'
-import githubDark from '@shikijs/themes/github-dark'
-import githubLight from '@shikijs/themes/github-light'
-import headingLinks from 'comark/plugins/heading-links'
-import shiki from 'comark/plugins/shiki'
-import toc from 'comark/plugins/toc'
-import type { ShikiTransformer } from 'shiki'
+import { schemas } from '../shared/content'
 import { defineContent } from 'vite-hub/content'
-import { glob } from 'vite-hub/source'
+import { documents, singleton } from 'vite-hub/content/collections'
+import { markdownOptions } from './utils/markdown'
 
-// Shiki writes the light colour as an inline `color`, which would beat the stylesheet. As `--shiki-default`
-// it pairs with `--shiki-dark`, and main.css picks one with light-dark() from the page's colour scheme.
-const colorsAsVariables: ShikiTransformer = {
-  name: 'owlnai:colors-as-variables',
-  span(node) {
-    const style = node.properties.style
-    if (typeof style === 'string') node.properties.style = style.replace(/(^|;)color:/, '$1--shiki-default:')
-  },
-}
-
-// The Markdown in content/, read by ViteHub Content and parsed by Comark.
-// A server build bundles each glob() with its files, so a Worker reads them without a file system.
+// The ViteHub CMS over the Markdown in content/. The files stay in the repository, so Obsidian and Git work on
+// them as before; the Console edits them through GitHub. Drafts are commits on vitehub/content, and publishing
+// commits to main, which Workers Builds deploys. The pages are built from the local files, not from this
+// (server/utils/site-content.ts); a deployed Worker reads from here for previews and not-yet-built pages.
 export default defineContent({
-  sources: {
-    // about.md and headline.md
-    pages: glob({ cwd: 'content', include: '*.md' }),
-    blog: glob({ cwd: 'content', include: 'blog/*.md' }),
+  // ViteHub reads these at build time, so they must stay literal values. The token is a Worker secret,
+  // VITEHUB_GITHUB_TOKEN.
+  store: {
+    repo: 'owlnai/owlnai.com',
+    branch: 'main',
+    draftBranch: 'vitehub/content',
+    root: 'content',
+    publish: 'commit',
+  },
+  // The fields are the same schemas the build checks frontmatter against
+  collections: {
+    blog: documents({
+      path: 'blog/*.md',
+      url: '/blog/:id',
+      label: { singular: 'Post', plural: 'Blog Posts' },
+      fields: schemas.blog.shape,
+    }),
     // Short snippets: a thought, a quote worth keeping, or a piece of code
-    notes: glob({ cwd: 'content', include: 'notes/*.md' }),
+    notes: documents({
+      path: 'notes/*.md',
+      label: { singular: 'Note', plural: 'Notes' },
+      titleField: 'caption',
+      fields: schemas.notes.shape,
+    }),
     // Travel posts. Photos live in public/places/<slug>/
-    places: glob({ cwd: 'content', include: 'places/*.md' }),
+    places: documents({
+      path: 'places/*.md',
+      url: '/places/:id',
+      label: { singular: 'Place', plural: 'Places' },
+      fields: schemas.places.shape,
+    }),
+    about: singleton({ path: 'about.md', url: '/about', label: 'About Page', fields: schemas.pages.shape }),
+    headline: singleton({ path: 'headline.md', label: 'Home Headline', fields: schemas.pages.shape }),
   },
-  markdown: {
-    // Only what the posts use, instead of the Comark UI preset and its charts, tabs and carousels
-    preset: false,
-    plugins: [
-      shiki({
-        // Only the languages the posts use, so the Worker does not carry Shiki's whole grammar set.
-        // Add one here when a post starts using it.
-        registerDefaultLanguages: false,
-        registerDefaultThemes: false,
-        languages: [html, css, javascript],
-        themes: { light: githubLight, dark: githubDark },
-        transformers: [colorsAsVariables],
-      }),
-      headingLinks({ tags: ['h2', 'h3'] }),
-      toc({ depth: 3, searchDepth: 3 }),
-    ],
-  },
-  // The pages read Content through server/content-routes/ (mounted at /api/site/), so the generic
-  // /api/content/** reader stays off
+  markdown: markdownOptions,
+  // The pages read through /api/site/, so the generic /api/content/** reader stays off
   route: false,
+  // Reading drafts and changing content needs a signed-in person: a Console user, or "You" in dev. Who may use
+  // the Console at all is server/console-authorize.ts.
+  authorize: ({ action, user }) => action !== 'read' && Boolean(user),
 })
