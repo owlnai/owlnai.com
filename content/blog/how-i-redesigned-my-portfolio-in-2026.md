@@ -83,6 +83,4 @@ Living on a nightly has a price. At one point every `@font-face` pointed at the 
 
 The site is not finished, and I don't think it should be. If something is broken or hard to use, [tell me](/about).
 
-Check before publishing: the facts about the build come from your commits and code. The motivations ("could have belonged to anyone", "Alive") and the "What I learned" list are my own wording, so change anything you wouldn't say.
-
 Syntax: I stuck to standard Markdown. The site doesn't enable Comark's components plugin, and :br came out as plain text when I parsed a draft. Tables parse, but the site has no styles for them, so I used a list. Code highlighting works for HTML, CSS and JavaScript only.
