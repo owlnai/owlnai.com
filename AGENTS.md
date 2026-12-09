@@ -87,6 +87,8 @@ Each is a workaround with a comment in `nuxt.config.ts` explaining it:
 - The `nitro:init` hook that drops ViteHub's static-asset middleware: with it, a CMS preview of a prerendered
   page shows the published file.
 - `vitehub.name` and `skewProtection: false`.
+- The `vite:extend` hook that sets Vite's `root` back to `app/`: `vite-hub/nuxt` points it at the project root, and
+  then no page's CSS is inlined and every page is prefetched. `pnpm check` does not catch this.
 
 ## Upgrading the Nuxt nightly or ViteHub
 
@@ -94,6 +96,7 @@ Each is a workaround with a comment in `nuxt.config.ts` explaining it:
 - After the bump, run `pnpm check`, then check that the first `Geist Variable` face in the built CSS is still the
   `geist-latin` file (file names are hashed, so compare the bytes), and that the Worker did not grow:
   `npx wrangler deploy --dry-run --config .output/server/wrangler.json` reports about 2.5 MB gzipped.
+  Also check that `.output/public/about.html` still has its page CSS inline: its `about.*.css` link is `disabled`.
 - `vite-hub` and every `@vite-hub/*` package move together (`pnpm vitehub update`). So do `comark` and
   `@comark/vue`.
 - `typescript` stays pinned to 5.9.3: `vue-tsc` cannot load TypeScript 7.

@@ -1,10 +1,5 @@
-@layer ui-sdk;
-
-@layer ui-sdk {
-  :where([data-slot][hidden]:not([hidden='until-found'])) {
-    display: none !important;
-  }
-}
+/* First, so the ui-sdk layer sits below every other style */
+@import '@ui-sdk/core/layer.css';
 
 :root,
 [data-color-scheme='system'] {

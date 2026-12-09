@@ -133,6 +133,12 @@ export default defineNuxtConfig({
     },
   },
   hooks: {
+    // vite-hub/nuxt sets vite.root to the project root, which the Nuxt 5 nightly now applies. The style map is keyed
+    // from app/ and Vue registers modules from the root, so no page's CSS was inlined and every page was prefetched.
+    'vite:extend'({ config }) {
+      // Not vite:extendConfig, which gets a copy
+      Object.assign(config, { root: fileURLToPath(new URL('./app', import.meta.url)) })
+    },
     'nitro:init'(nitro) {
       if (nitro.options.dev) return
       // ViteHub adds a middleware that answers every GET with the static file of the same path.
